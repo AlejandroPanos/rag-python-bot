@@ -17,6 +17,7 @@ dependencies = [
     "langchain-openai>=1.8.11",
     "langchain-pinecone>=0.3.0",
     "langchain-tavily>=0.2.18",
+    "langchain-text-splitters>=1.2.0",
     "langchainhub>=0.1.21",
     "langsmith>=0.18.2",
     "nltk>=3.10.4",
