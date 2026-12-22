@@ -27,7 +27,7 @@ embeddings = OpenAIEmbeddings(
     model="text-embedding-3-small",
     show_progress_bar=True,
     chunk_size=50,
-    retry_min_seconds=10,
+    retry_min_seconds=15,
 )
 
 # vectorstore = Chroma(persist_directory="chroma_db", embedding_function=embeddings)
