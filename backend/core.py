@@ -1,4 +1,4 @@
-from typing import Any, Dict
+from typing import Any, Dict, Literal, TypedDict
 
 from dotenv import load_dotenv
 from langchain.agents import create_agent
@@ -8,7 +8,15 @@ from langchain.tools import tool
 from langchain_pinecone import PineconeVectorStore
 from langchain_openai import OpenAIEmbeddings
 
+from backend.response import extract_answer_text
+
 load_dotenv()
+
+
+class ChatMessage(TypedDict):
+    role: Literal["user", "assistant"]
+    content: str
+
 
 # Initialize embeddings (same as ingestion.py)
 embeddings = OpenAIEmbeddings(model="text-embedding-3-small")
@@ -37,7 +45,9 @@ def retrieve_context(query: str):
     return serialized, retrieved_docs
 
 
-def run_llm(query: str) -> Dict[str, Any]:
+def run_llm(
+    query: str, conversation_history: list[ChatMessage] | None = None
+) -> Dict[str, Any]:
     """
     Run the RAG pipeline to answer a query using retrieved documentation.
 
@@ -60,14 +70,14 @@ def run_llm(query: str) -> Dict[str, Any]:
 
     agent = create_agent(model, tools=[retrieve_context], system_prompt=system_prompt)
 
-    # Build messages list
-    messages = [{"role": "user", "content": query}]
+    # Include prior turns so follow-up questions retain their conversation context.
+    messages = [*(conversation_history or []), {"role": "user", "content": query}]
 
     # Invoke the agent
     response = agent.invoke({"messages": messages})
 
     # Extract the answer from the last AI message
-    answer = response["messages"][-1].content
+    answer = extract_answer_text(response["messages"][-1].content)
 
     # Extract context documents from ToolMessage artifacts
     context_docs = []
